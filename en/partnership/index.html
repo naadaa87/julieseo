@@ -136,20 +136,20 @@
   <div class="container formwrap">
     <div class="reveal">
       <p class="eyebrow">Inquiry</p>
-      <h2 class="h2" id="inquiry-title">Put your idea<br>into a short note</h2>
+      <h2 class="h2" id="inquiry-title">Send us<br>your idea</h2>
       <div class="prose" style="margin-top:20px">
-        <p>Fill in the form and press the button to copy everything at once. Paste it into our KakaoTalk channel chat and we'll get back to you.</p>
+        <p>Send the form and we'll reply to the contact you leave. For anything urgent, message our KakaoTalk channel directly.</p>
       </div>
-      <p class="form__hint" style="margin-top:16px">This form does not send or store anything. Your note is delivered only when you send the copied text yourself.</p>
       <div class="links" style="margin-top:22px">
         <a class="chip-link" href="https://pf.kakao.com/_gmCPX/chat" target="_blank" rel="noopener">KakaoTalk channel</a>
         <a class="chip-link" href="https://www.elior.co.kr/inquiry" target="_blank" rel="noopener">ELIOR institutional inquiry</a>
         <a class="chip-link" href="https://megaspot.kr" target="_blank" rel="noopener">MEGASPOT venue hire</a>
       </div>
     </div>
-    <form class="form reveal d1" id="inquiry" novalidate>
+    <div class="reveal d1">
+    <form class="form" id="inquiry" data-form="partnership" novalidate>
       <label>Type of partnership
-        <select name="type" required>
+        <select name="category" required>
           <option>Wellness class or event</option>
           <option>Parent talk or education program</option>
           <option>Program for staff and families</option>
@@ -160,18 +160,27 @@
         </select>
       </label>
       <div class="form__row">
-        <label>Name / Organization<input type="text" name="name" required autocomplete="organization" placeholder="Jane Doe / Brand name"></label>
-        <label>Contact<input type="text" name="contact" required placeholder="Email or phone"></label>
+        <label>Name<input type="text" name="name" required maxlength="60" autocomplete="name"></label>
+        <label>Organization (optional)<input type="text" name="org" maxlength="80" autocomplete="organization"></label>
       </div>
-      <label>Preferred timing (optional)<input type="text" name="when" placeholder="e.g. March 2027, weekday evenings"></label>
-      <label>Your idea<textarea name="body" required placeholder="What would you like to do together? Who is it for, and how many people?"></textarea></label>
-      <div class="form__actions">
-        <button class="btn btn--primary" type="submit">Copy my note</button>
-        <a class="btn btn--ghost" id="inquiry-kakao" href="https://pf.kakao.com/_gmCPX/chat" target="_blank" rel="noopener" hidden>Open KakaoTalk channel →</a>
+      <div class="form__row">
+        <label>Contact<input type="text" name="contact" required maxlength="120" placeholder="Phone or email"></label>
+        <label>Preferred timing (optional)<input type="text" name="when" maxlength="80" placeholder="e.g. March 2027, weekday evenings"></label>
       </div>
+      <label>Your idea<textarea name="message" required maxlength="3000" placeholder="What would you like to do together? Who is it for, and how many people?"></textarea></label>
+      <label class="consent"><input type="checkbox" name="consent" required> <span>I agree to the collection and use of my name, contact details and request, only to respond to this request. Data is deleted within a year after it is handled. <a href="/en/privacy/">Privacy policy</a></span></label>
+      <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="form__actions"><button class="btn btn--primary" type="submit">Send proposal</button></div>
       <p class="form__msg" role="status" aria-live="polite"></p>
-      <textarea id="inquiry-out" readonly hidden aria-label="Copied note"></textarea>
+      <a class="btn btn--ghost form__kakao" href="https://pf.kakao.com/_gmCPX/chat" target="_blank" rel="noopener" hidden>Open KakaoTalk channel →</a>
+      <textarea class="form__copy" readonly hidden aria-label="Copied note"></textarea>
     </form>
+    <div class="form-done" data-done="partnership" tabindex="-1" hidden>
+      <b>Your proposal has been received</b>
+      <p>Thank you. We'll review it and get back to you at the contact you left.</p>
+      <a class="btn btn--ghost btn--sm" href="/en/">Back to home</a>
+    </div>
+    </div>
   </div>
 </section>
 
@@ -201,11 +210,12 @@
     </div>
     <div class="footer__bottom">
       <span>ELIOR MGE Institute · 1F Doyeon Bldg, 4-9 Seolleung-ro 16-gil, Gangnam-gu, Seoul</span>
-      <span>© 2026 Julie Seo. All rights reserved.</span>
+      <span><a href="/en/privacy/">Privacy Policy</a> · © 2026 Julie Seo. All rights reserved.</span>
     </div>
   </div>
 </footer>
 <a href="#top" class="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
+<script src="/assets/js/track.js?v=20261210" defer></script>
 <script src="/assets/js/main.js?v=20261210" defer></script>
 </body>
 </html>

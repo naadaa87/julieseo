@@ -60,34 +60,87 @@
     });
   });
 
-  /* 제휴 문의서: 내용을 정리해 복사한 뒤 카카오톡 채널로 보냅니다 (서버로 전송하지 않음) */
-  var form = document.getElementById('inquiry');
-  if (form) {
+  /* 날짜 입력은 오늘(한국 시간) 이후만 고를 수 있게 */
+  var todayKst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  [].slice.call(document.querySelectorAll('input[type=date]')).forEach(function (i) { i.min = todayKst; });
+
+  /* 신청 양식: 상담·방문 예약, 웰니스 사전 신청, 제휴·협업 제안 → /api/submit */
+  var en = document.documentElement.lang === 'en';
+  var TYPE_TITLE = en
+    ? { booking: 'Booking request', waitlist: 'Wellness waitlist', partnership: 'Partnership proposal' }
+    : { booking: '상담·방문 예약 신청', waitlist: '웰니스 사전 신청', partnership: '제휴·협업 제안' };
+  [].slice.call(document.querySelectorAll('form[data-form]')).forEach(function (form) {
+    var type = form.getAttribute('data-form');
+    var t0 = Date.now(), started = false;
     var msg = form.querySelector('.form__msg');
-    var en = document.documentElement.lang === 'en';
-    var build = function () {
-      var v = function (n) { return (form.elements[n].value || '').trim(); };
-      var L = en
-        ? ['[Partnership inquiry · julieseo]', 'Type', 'Name / Organization', 'Contact', 'Preferred timing', 'Details']
-        : ['[제휴·협업 문의 · 서영주 홈페이지]', '협업 유형', '이름 / 소속', '연락처', '희망 시기', '내용'];
-      return [L[0], L[1] + ': ' + v('type'), L[2] + ': ' + v('name'), L[3] + ': ' + v('contact'), L[4] + ': ' + (v('when') || '-'), L[5] + ':\n' + v('body')].join('\n');
+    var btn = form.querySelector('button[type=submit]');
+    var done = document.querySelector('[data-done="' + type + '"]');
+    var start = function () {
+      if (started) return; started = true;
+      if (window.JT) window.JT.event('form_start', 'form:' + type);
     };
+    form.addEventListener('input', start);
+    form.addEventListener('change', start);
+
+    var collect = function () {
+      var fd = new FormData(form), details = {}, data = { type: type, details: details };
+      fd.forEach(function (v, k) {
+        v = typeof v === 'string' ? v.trim() : v;
+        if (['name', 'contact', 'message', 'website'].indexOf(k) > -1) data[k] = v;
+        else if (k === 'consent') data.consent = true;
+        else if (v) {
+          if (details[k]) details[k] = [].concat(details[k], v);
+          else details[k] = form.querySelectorAll('[name="' + k + '"][type=checkbox]').length > 1 ? [v] : v;
+        }
+      });
+      if (!data.consent) data.consent = false;
+      return data;
+    };
+    var asText = function (d) {
+      var lines = ['[' + TYPE_TITLE[type] + ' · julieseo]', (en ? 'Name: ' : '이름: ') + d.name, (en ? 'Contact: ' : '연락처: ') + d.contact];
+      Object.keys(d.details).forEach(function (k) { lines.push(k + ': ' + [].concat(d.details[k]).join(', ')); });
+      if (d.message) lines.push((en ? 'Message:\n' : '내용:\n') + d.message);
+      return lines.join('\n');
+    };
+    var fallback = function (d, why) {
+      var text = asText(d);
+      var out = form.querySelector('.form__copy');
+      if (out) { out.hidden = false; out.value = text; }
+      var k = form.querySelector('.form__kakao'); if (k) k.hidden = false;
+      var ok = function () { msg.textContent = why + (en ? ' Your note has been copied, so please paste it into our KakaoTalk channel.' : ' 작성하신 내용을 복사해 두었으니 카카오톡 채널에 붙여넣어 보내 주세요.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { msg.textContent = why + (en ? ' Please copy the text below and send it via KakaoTalk.' : ' 아래 내용을 복사해 카카오톡 채널로 보내 주세요.'); if (out) out.select(); });
+      else ok();
+    };
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.reportValidity()) return;
-      var text = build();
-      var done = function (ok) {
-        msg.textContent = ok
-          ? (en ? 'Copied. Paste it into the KakaoTalk channel chat and send.' : '복사했습니다. 카카오톡 채널 채팅창에 붙여넣어 보내 주세요.')
-          : (en ? 'Could not copy automatically. Please select the text below and copy it.' : '자동 복사가 되지 않았습니다. 아래 내용을 직접 복사해 주세요.');
-        var out = document.getElementById('inquiry-out');
-        out.hidden = false; out.value = text;
-        if (!ok) out.select();
-        document.getElementById('inquiry-kakao').hidden = false;
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
-      } else { done(false); }
+      var d = collect();
+      d.t = Date.now() - t0;
+      d.path = location.pathname;
+      d.lang = en ? 'en' : 'ko';
+      if (window.JT) { d.vid = window.JT.vid; d.sid = window.JT.sid; }
+      btn.disabled = true;
+      msg.textContent = en ? 'Sending…' : '보내는 중입니다…';
+      fetch('/api/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          btn.disabled = false;
+          if (res.ok && res.j.ok) {
+            form.hidden = true;
+            if (done) { done.hidden = false; done.focus && done.focus(); }
+            return;
+          }
+          if (res.j.error === 'too_fast' || res.j.error === 'rate' || res.j.error === 'required' || res.j.error === 'consent') {
+            msg.textContent = en ? 'Please check the form and try again in a moment.' : (res.j.message || '입력 내용을 확인해 주세요.');
+            return;
+          }
+          fallback(d, en ? 'We could not send this right now.' : '지금은 접수가 되지 않았습니다.');
+        })
+        .catch(function () {
+          btn.disabled = false;
+          fallback(d, en ? 'We could not send this right now.' : '지금은 접수가 되지 않았습니다.');
+        });
     });
-  }
+  });
 })();

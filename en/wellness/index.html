@@ -56,8 +56,8 @@
       <h1 id="page-title" class="reveal d1"><span class="display">Your <em>K-Wellness</em> Unni</span></h1>
       <p class="reveal d2">Life in Korea should be more than working, going home and repeating. I'm building a women's wellness community where locals and internationals come together.</p>
       <div class="cta-row reveal d3">
-        <a class="btn btn--primary" href="https://www.instagram.com/mind_your_happy_" target="_blank" rel="noopener">Follow on Instagram</a>
-        <a class="btn btn--ghost" href="/en/partnership/">Propose a class or collab</a>
+        <a class="btn btn--primary" href="#waitlist">Join the waitlist</a>
+        <a class="btn btn--ghost" href="https://www.instagram.com/mind_your_happy_" target="_blank" rel="noopener">Follow on Instagram</a>
       </div>
     </div>
     <figure class="phero__img reveal d1">
@@ -155,6 +155,66 @@
   </div>
 </section>
 
+<!-- WAITLIST -->
+<section class="section section--rose" id="waitlist" aria-labelledby="wl-title">
+  <div class="container formwrap">
+    <div class="reveal">
+      <p class="eyebrow">Waitlist</p>
+      <h2 class="h2" id="wl-title">Be the first to hear<br>about our first classes</h2>
+      <div class="prose" style="margin-top:20px">
+        <p>Tell us what you're interested in and when suits you. We'll shape the first programs around your answers and contact you first when dates open.</p>
+      </div>
+      <p class="note">※ Joining the waitlist is not a booking or a payment.</p>
+    </div>
+    <div class="reveal d1">
+    <form class="form" data-form="waitlist" novalidate>
+      <div class="form__row">
+        <label>Name or nickname<input type="text" name="name" required maxlength="60" autocomplete="nickname"></label>
+        <label>Contact<input type="text" name="contact" required maxlength="120" placeholder="Email, phone or Instagram handle"></label>
+      </div>
+      <fieldset class="checkset">
+        <legend>Programs you're interested in (pick any)</legend>
+        <label><input type="checkbox" name="interests" value="yoga_pilates"> Yoga · Pilates</label>
+        <label><input type="checkbox" name="interests" value="kpop_dance"> K-pop dance</label>
+        <label><input type="checkbox" name="interests" value="mind_workshop"> Mental wellness workshop</label>
+        <label><input type="checkbox" name="interests" value="wine_social"> Wine & conversation night</label>
+        <label><input type="checkbox" name="interests" value="book_club"> Book club</label>
+        <label><input type="checkbox" name="interests" value="creative"> Flower & creative class</label>
+      </fieldset>
+      <div class="form__row">
+        <label>Best time for you
+          <select name="time">
+            <option>Weekday mornings</option>
+            <option>Weekday evenings</option>
+            <option>Weekends</option>
+            <option>Any time</option>
+          </select>
+        </label>
+        <label>Language
+          <select name="language">
+            <option>Korean</option>
+            <option>English</option>
+            <option>Either is fine</option>
+          </select>
+        </label>
+      </div>
+      <label>Anything you'd love to see? (optional)<textarea name="message" maxlength="2000" placeholder="Any class or club idea you'd like us to host."></textarea></label>
+      <label class="consent"><input type="checkbox" name="consent" required> <span>I agree to the collection and use of my name, contact details and request, only to respond to this request. Data is deleted within a year after it is handled. <a href="/en/privacy/">Privacy policy</a></span></label>
+      <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="form__actions"><button class="btn btn--primary" type="submit">Join the waitlist</button></div>
+      <p class="form__msg" role="status" aria-live="polite"></p>
+      <a class="btn btn--ghost form__kakao" href="https://pf.kakao.com/_gmCPX/chat" target="_blank" rel="noopener" hidden>Open KakaoTalk channel →</a>
+      <textarea class="form__copy" readonly hidden aria-label="Copied note"></textarea>
+    </form>
+    <div class="form-done" data-done="waitlist" tabindex="-1" hidden>
+      <b>You're on the list</b>
+      <p>We'll let you know first when the first program dates are set.</p>
+      <a class="btn btn--ghost btn--sm" href="https://www.instagram.com/mind_your_happy_" target="_blank" rel="noopener">@mind_your_happy_ →</a>
+    </div>
+    </div>
+  </div>
+</section>
+
 <!-- COLLAB -->
 <section class="section section--tight">
   <div class="container">
@@ -197,11 +257,12 @@
     </div>
     <div class="footer__bottom">
       <span>ELIOR MGE Institute · 1F Doyeon Bldg, 4-9 Seolleung-ro 16-gil, Gangnam-gu, Seoul</span>
-      <span>© 2026 Julie Seo. All rights reserved.</span>
+      <span><a href="/en/privacy/">Privacy Policy</a> · © 2026 Julie Seo. All rights reserved.</span>
     </div>
   </div>
 </footer>
 <a href="#top" class="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
+<script src="/assets/js/track.js?v=20261210" defer></script>
 <script src="/assets/js/main.js?v=20261210" defer></script>
 </body>
 </html>

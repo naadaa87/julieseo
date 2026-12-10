@@ -55,8 +55,12 @@ PAGES = [
       "Open to partnerships with brands, schools, institutions, communities and instructors: wellness programs, education, spaces, interpreting.")),
     ("contact", "contact", ("문의", "Contact"),
      ("문의 | 서영주 Julie Seo", "Contact | Julie Seo"),
-     ("상담, 제휴·협업, 공간 대관, 웰니스 커뮤니티 문의 채널과 엘리오르 MGE 연구소 오시는 길을 안내합니다.",
-      "How to reach Julie for consultations, partnerships, venue hire and the wellness community, plus directions to ELIOR.")),
+     ("상담·방문 예약 신청, 제휴·협업, 공간 대관, 웰니스 커뮤니티 문의 창구와 엘리오르 MGE 연구소 오시는 길을 안내합니다.",
+      "Book a consultation or visit, and find the right channel for partnerships, venue hire and the wellness community.")),
+    ("privacy", "privacy", ("개인정보처리방침", "Privacy"),
+     ("개인정보처리방침 | 서영주 Julie Seo", "Privacy Policy | Julie Seo"),
+     ("서영주 홈페이지의 신청 양식과 방문 통계에서 받는 정보, 이용 목적, 보관 기간을 안내합니다.",
+      "What this site collects through its forms and visit statistics, why, and for how long.")),
 ]
 NAV = ["about", "wellness", "education", "ventures", "speaking", "journal"]
 
@@ -107,7 +111,7 @@ def layout(slug, name, title, desc, body, lang):
     t = lambda ko, en: ko if lang == "ko" else en
     ld = f'<script type="application/ld+json">{json.dumps(PERSON_LD, ensure_ascii=False)}</script>' if slug == "" else ""
     foot_links = "".join(
-        f'<li><a href="{url(p[0], lang)}">{p[2][0 if lang == "ko" else 1]}</a></li>' for p in PAGES[1:])
+        f'<li><a href="{url(p[0], lang)}">{p[2][0 if lang == "ko" else 1]}</a></li>' for p in PAGES[1:] if p[0] != "privacy")
     return f"""<!DOCTYPE html>
 <html lang="{lang}" class="no-js">
 <head>
@@ -186,11 +190,12 @@ def layout(slug, name, title, desc, body, lang):
     </div>
     <div class="footer__bottom">
       <span>{t('엘리오르 MGE 연구소 · 서울 강남구 선릉로16길 4-9, 도연빌딩 1층', 'ELIOR MGE Institute · 1F Doyeon Bldg, 4-9 Seolleung-ro 16-gil, Gangnam-gu, Seoul')}</span>
-      <span>© 2026 Julie Seo. All rights reserved.</span>
+      <span><a href="{url('privacy', lang)}">{t('개인정보처리방침', 'Privacy Policy')}</a> · © 2026 Julie Seo. All rights reserved.</span>
     </div>
   </div>
 </footer>
 <a href="#top" class="totop" aria-label="{t('맨 위로', 'Back to top')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
+<script src="/assets/js/track.js?v={V}" defer></script>
 <script src="/assets/js/main.js?v={V}" defer></script>
 </body>
 </html>
