@@ -1,106 +1,93 @@
 (function () {
-  const doc = document.documentElement;
-  const header = document.querySelector('.header');
-  const toTop = document.querySelector('.totop');
+  var header = document.querySelector('.header');
+  var toTop = document.querySelector('.totop');
 
-  /* ---------- Header & to-top on scroll ---------- */
-  const onScroll = () => {
-    const y = window.scrollY;
+  /* 예전 ?lang=en 링크로 들어오면 영어 홈으로 보냅니다 */
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' && document.documentElement.lang !== 'en') { location.replace('/en' + location.pathname); return; }
+  } catch (e) {}
+
+  var onScroll = function () {
+    var y = window.scrollY;
     header.classList.toggle('scrolled', y > 10);
-    toTop.classList.toggle('show', y > 900);
+    if (toTop) toTop.classList.toggle('show', y > 900);
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---------- Mobile menu ---------- */
-  const menuBtn = document.querySelector('.menu-btn');
-  const setMenu = (open) => {
+  /* 모바일 메뉴 */
+  var menuBtn = document.querySelector('.menu-btn');
+  var setMenu = function (open) {
     document.body.classList.toggle('menu-open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
   };
-  menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
-  document.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  menuBtn.addEventListener('click', function () { setMenu(!document.body.classList.contains('menu-open')); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
 
-  /* ---------- Reveal on scroll ---------- */
-  const reveals = document.querySelectorAll('.reveal');
+  /* 스크롤 등장 효과 */
+  var reveals = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    reveals.forEach((el) => io.observe(el));
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
   } else {
-    reveals.forEach((el) => el.classList.add('in'));
+    reveals.forEach(function (el) { el.classList.add('in'); });
   }
 
-  /* ---------- Active nav link ---------- */
-  const links = [...document.querySelectorAll('.nav__list a')];
-  const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-  if ('IntersectionObserver' in window) {
-    const navIO = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) {
-          links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
-        }
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    sections.forEach((s) => navIO.observe(s));
-  }
-
-  /* ---------- Career tabs ---------- */
-  const tabs = [...document.querySelectorAll('.tab')];
-  const activate = (tab) => {
-    tabs.forEach((t) => {
-      const on = t === tab;
+  /* 경력 탭 */
+  var tabs = [].slice.call(document.querySelectorAll('.tab'));
+  var activate = function (tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
       t.setAttribute('aria-selected', String(on));
       t.tabIndex = on ? 0 : -1;
-      const panel = document.getElementById(t.getAttribute('aria-controls'));
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
       panel.hidden = !on;
       panel.classList.toggle('active', on);
     });
   };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => activate(t));
-    t.addEventListener('keydown', (e) => {
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { activate(t); });
+    t.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
         next.focus(); activate(next);
       }
     });
   });
 
-  /* ---------- Language toggle (KO / EN) ---------- */
-  const nodes = [...document.querySelectorAll('[data-i18n]')];
-  nodes.forEach((n) => { n.dataset.ko = n.innerHTML; });
-  const meta = {
-    ko: { title: document.title, desc: document.querySelector('meta[name="description"]').content },
-    en: {
-      title: 'Julie Seo | Director, ELIOR MGE Institute',
-      desc: 'Julie Seo, Director of ELIOR MGE Institute in Seoul. Ten years in education consulting, English teaching, conference interpreting, and Gottman emotion coaching, now supporting children, parents and a new wellness community.'
-    }
-  };
-  const setLang = (lang) => {
-    const en = lang === 'en';
-    const dict = window.I18N_EN || {};
-    nodes.forEach((n) => {
-      const key = n.dataset.i18n;
-      n.innerHTML = en && dict[key] !== undefined ? dict[key] : n.dataset.ko;
+  /* 제휴 문의서: 내용을 정리해 복사한 뒤 카카오톡 채널로 보냅니다 (서버로 전송하지 않음) */
+  var form = document.getElementById('inquiry');
+  if (form) {
+    var msg = form.querySelector('.form__msg');
+    var en = document.documentElement.lang === 'en';
+    var build = function () {
+      var v = function (n) { return (form.elements[n].value || '').trim(); };
+      var L = en
+        ? ['[Partnership inquiry · julieseo]', 'Type', 'Name / Organization', 'Contact', 'Preferred timing', 'Details']
+        : ['[제휴·협업 문의 · 서영주 홈페이지]', '협업 유형', '이름 / 소속', '연락처', '희망 시기', '내용'];
+      return [L[0], L[1] + ': ' + v('type'), L[2] + ': ' + v('name'), L[3] + ': ' + v('contact'), L[4] + ': ' + (v('when') || '-'), L[5] + ':\n' + v('body')].join('\n');
+    };
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      var text = build();
+      var done = function (ok) {
+        msg.textContent = ok
+          ? (en ? 'Copied. Paste it into the KakaoTalk channel chat and send.' : '복사했습니다. 카카오톡 채널 채팅창에 붙여넣어 보내 주세요.')
+          : (en ? 'Could not copy automatically. Please select the text below and copy it.' : '자동 복사가 되지 않았습니다. 아래 내용을 직접 복사해 주세요.');
+        var out = document.getElementById('inquiry-out');
+        out.hidden = false; out.value = text;
+        if (!ok) out.select();
+        document.getElementById('inquiry-kakao').hidden = false;
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else { done(false); }
     });
-    doc.lang = en ? 'en' : 'ko';
-    document.title = meta[lang].title;
-    document.querySelector('meta[name="description"]').content = meta[lang].desc;
-    document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-    try { localStorage.setItem('lang', lang); } catch (e) {}
-  };
-  document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
-
-  let initial = 'ko';
-  const q = new URLSearchParams(location.search).get('lang');
-  if (q === 'en' || q === 'ko') initial = q;
-  else {
-    try { initial = localStorage.getItem('lang') || initial; } catch (e) {}
   }
-  if (initial === 'en') setLang('en');
 })();

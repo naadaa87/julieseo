@@ -1,50 +1,56 @@
-# 서영주 Julie Seo 개인 홈페이지
+# 서영주 Julie Seo 공식 홈페이지
 
-엘리오르 MGE 연구소 서영주(줄리) 소장의 개인 브랜딩 사이트입니다.
-빌드 도구 없이 HTML·CSS·JS만으로 만든 정적 사이트라서 GitHub에 올리고 Cloudflare Pages에 연결하면 바로 배포됩니다.
+서영주(줄리)의 퍼스널브랜딩, 제휴·협업, 웰니스·전인교육 플랫폼 소개를 위한 홈페이지입니다.
+주소: https://julieseo.pages.dev (영어: https://julieseo.pages.dev/en/)
 
-## 폴더 구성
+GitHub `main` 브랜치에 올리면 Cloudflare Pages가 자동으로 다시 배포합니다. 빌드 설정은 따로 없습니다(Framework: None, 출력 폴더: `/`).
+
+## 페이지 구성
+
+| 주소 | 내용 |
+| --- | --- |
+| `/` | 홈: 소개 한 줄, 세 가지 일(웰니스·전인교육·글로벌), 이끄는 사업, 제휴 안내 |
+| `/about/` | 소개: 이야기, 일하는 원칙, 전체 경력(탭) |
+| `/wellness/` | 웰니스: K-웰니스 커뮤니티 취지, 프로그램 구상, 공간, 인스타그램 |
+| `/education/` | 전인교육: 엘리오르 MGE 연구소 관점, 프로그램, 공간, 무료 자료 |
+| `/ventures/` | 사업: 엘리오르, 메가스팟, 레스텔, 웰니스 커뮤니티 |
+| `/speaking/` | 활동: 통역, 한·영 사회, 강연 기록과 주제 |
+| `/journal/` | 콘텐츠: 카드뉴스, 블로그 주제, 무료 워크시트, 웰니스 소식 |
+| `/partnership/` | 제휴·협업: 대상, 협업 방식, 진행 순서, 문의 양식 |
+| `/contact/` | 문의: 용건별 창구, 오시는 길 |
+| `/en/…` | 위 페이지의 영어판 |
+
+## 내용을 고치는 방법
+
+페이지 원본은 `tools/pages/` 폴더에 있습니다. 최상단의 `about/index.html` 같은 파일은 자동으로 만들어진 결과물이라 직접 고치지 않습니다.
+
+1. `tools/pages/페이지이름.html`에서 문장을 고칩니다.
+   - `[[한국어 문장||English sentence]]` 형태로 두 언어가 나란히 적혀 있습니다.
+   - 링크의 `~/about/`은 언어에 맞는 주소(`/about/` 또는 `/en/about/`)로 바뀝니다.
+2. 저장소 최상단에서 `python3 tools/build.py`를 실행하면 한국어·영어 18개 페이지와 `sitemap.xml`이 다시 만들어집니다.
+3. 바뀐 파일을 모두 `main`에 올립니다.
+
+메뉴, 헤더, 푸터, 페이지 제목과 검색 설명은 `tools/build.py` 안에 있습니다.
+
+## 폴더
 
 ```
-index.html            메인 페이지 (한국어 원문)
-404.html              없는 주소로 들어왔을 때 보이는 페이지
-_headers              Cloudflare 보안·캐시 헤더
-robots.txt            검색엔진 수집 허용
-sitemap.xml           검색엔진용 사이트맵
-assets/
-  css/style.css       디자인
-  js/i18n.js          영어 문구 (KO/EN 전환)
-  js/main.js          메뉴, 탭, 스크롤 효과, 언어 전환
-  img/                프로필 사진, 공유용 썸네일(og-image.jpg)
-  favicon.svg         브라우저 탭 아이콘
+tools/build.py        페이지 생성 스크립트 (공통 틀, 메뉴, 제목·설명)
+tools/pages/*.html    페이지별 본문 원본
+assets/css/style.css  디자인
+assets/js/main.js     메뉴, 탭, 등장 효과, 제휴 문의 양식
+assets/img/julie/     프로필 사진
+assets/img/wellness/  웰니스 공간·컨셉 이미지 (출처: @mind_your_happy_)
+assets/img/spaces/    메가스팟 사진 (출처: megaspot.kr)
+assets/img/elior/     엘리오르 공간·자료 사진 (출처: elior.co.kr)
+assets/img/cards/     엘리오르 카드뉴스 표지 (출처: @elior_mge_edu)
+_headers, robots.txt, sitemap.xml, 404.html
 ```
 
-## Cloudflare Pages 배포 순서
+## 도메인을 바꿀 때
 
-1. GitHub에서 새 저장소를 만들고 이 폴더의 파일을 그대로 올립니다. (`index.html`이 저장소 최상단에 있어야 합니다)
-2. Cloudflare 대시보드 → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** 에서 저장소를 선택합니다.
-3. 빌드 설정은 이렇게 둡니다.
-   - Framework preset: **None**
-   - Build command: **비워 두기**
-   - Build output directory: **/** (또는 비워 두기)
-4. **Save and Deploy** 를 누르면 `프로젝트명.pages.dev` 주소가 생깁니다.
-5. 이후 GitHub에 수정본을 올릴 때마다 자동으로 다시 배포됩니다.
+전용 도메인을 연결하면 `tools/build.py`의 `SITE` 값과 `robots.txt`의 주소를 바꾼 뒤 다시 빌드합니다.
 
-## 배포 후 꼭 바꿀 것: 사이트 주소
+## 제휴 문의 양식
 
-공유 썸네일과 검색 등록에 쓰이는 주소가 임시로 `https://julieseo.pages.dev` 로 들어가 있습니다.
-실제 주소(예: `julieseo.com` 또는 Cloudflare가 준 `xxx.pages.dev`)가 정해지면 아래 파일에서 한 번에 바꿔 주세요.
-
-- `index.html` — canonical, og:url, og:image, JSON-LD의 url·image
-- `robots.txt`, `sitemap.xml`
-
-## 문구 수정
-
-- 한국어: `index.html`에서 해당 문장을 직접 고치면 됩니다.
-- 영어: `assets/js/i18n.js`에서 같은 키(`data-i18n` 값)를 찾아 고칩니다.
-- 주소 뒤에 `?lang=en` 을 붙이면 영어 화면으로 바로 열립니다. 해외 지인이나 인스타그램 프로필 링크에는 이 주소를 쓰면 좋습니다.
-
-## 사진 교체
-
-`assets/img/julie-hero.webp`(배경이 투명한 누끼 사진)와 `julie-portrait.webp`를 같은 이름으로 바꿔 넣으면 됩니다.
-누끼 사진은 세로가 긴 상반신 컷일 때 가장 자연스럽습니다.
+`/partnership/`의 양식은 입력 내용을 서버로 보내지 않습니다. 내용을 정리해 복사해 주고, 방문자가 카카오톡 채널에 붙여넣어 보내는 방식입니다. 전용 이메일이 생기면 메일 전송 방식으로 바꿀 수 있습니다.
