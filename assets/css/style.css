@@ -371,6 +371,83 @@ html[lang="en"] .letter p:first-child{font-family:var(--display);font-size:28px;
 .no-js .reveal{opacity:1;transform:none}
 
 /* ---------- Responsive ---------- */
+/* ---------- Journal: 글 목록 ---------- */
+.board__tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+.board__tabs a{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:500;color:var(--ink-2);transition:border-color .2s,color .2s,background .2s}
+.board__tabs a span{font-size:12.5px;color:var(--muted)}
+.board__tabs a:hover{border-color:var(--accent);color:var(--accent)}
+.board__tabs a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
+.board__tabs a[aria-current] span{color:#cfc9cc}
+.board__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.board__empty{padding:56px 24px;border:1px dashed var(--line);border-radius:var(--radius);text-align:center;color:var(--muted);background:var(--bg-warm)}
+.pcard{display:flex;flex-direction:column;border-radius:var(--radius);border:1px solid var(--line);background:#fff;overflow:hidden;transition:transform .3s,box-shadow .3s}
+.pcard:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.pcard__img{aspect-ratio:16/10;background:var(--bg-warm);overflow:hidden}
+.pcard__img img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.pcard:hover .pcard__img img{transform:scale(1.03)}
+.pcard__img--blank{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg-rose),var(--bg-warm))}
+.pcard__img--blank span{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--accent-deep);letter-spacing:-.02em}
+.pcard__body{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
+.pcard h3{margin:8px 0 8px;font-size:18.5px;line-height:1.5;letter-spacing:-.03em}
+.pcard p{font-size:14.5px;color:var(--muted);line-height:1.7}
+.pcard__meta{margin-top:auto;padding-top:16px;font-size:13px;color:var(--muted)}
+.pin{display:inline-block;margin-right:8px;padding:2px 7px;border-radius:5px;background:var(--accent-soft);color:var(--accent-deep);letter-spacing:.02em}
+.board__pager{margin-top:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14.5px}
+.board__pager>a{font-weight:600;color:var(--accent-deep)}
+.board__pages{display:flex;gap:4px}
+.board__pages a,.board__pages b{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;border-radius:10px}
+.board__pages a:hover{background:var(--bg-warm)}
+.board__pages b{background:var(--ink);color:#fff}
+
+/* ---------- Journal: 글 상세 ---------- */
+.container--narrow{width:min(760px,calc(100% - 48px))}
+.article__head{padding:150px 0 40px;background:linear-gradient(180deg,#fff 0%,var(--bg-warm) 100%)}
+.article__title{margin-top:18px;font-family:var(--serif);font-size:clamp(30px,4vw,46px);line-height:1.35;font-weight:700;letter-spacing:-.04em;word-break:keep-all}
+html[lang="en"] .article__title{font-family:var(--display);letter-spacing:-.01em;line-height:1.15;font-size:clamp(36px,4.6vw,56px)}
+.article__lead{margin-top:18px;font-size:18px;color:var(--ink-2);line-height:1.75}
+.article__meta{margin-top:24px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
+.article__meta b{color:var(--ink)}
+.article__cover{margin-top:40px;width:min(1000px,calc(100% - 48px))}
+.article__cover img{width:100%;max-height:600px;object-fit:cover;border-radius:24px}
+.article__body{padding:48px 0 16px;font-size:17px;line-height:1.95}
+.article__body>*:first-child{margin-top:0}
+.article__body p{margin-top:22px;color:var(--ink-2)}
+.article__body h2{margin-top:52px;font-family:var(--serif);font-size:26px;line-height:1.45;letter-spacing:-.035em}
+.article__body h3{margin-top:36px;font-size:20px;line-height:1.5;letter-spacing:-.03em}
+.article__body a{color:var(--accent-deep);text-decoration:underline;text-underline-offset:3px}
+.article__body strong{color:var(--ink)}
+.article__body ul,.article__body ol{margin-top:18px;padding-left:1.3em;color:var(--ink-2)}
+.article__body ul{list-style:disc}.article__body ol{list-style:decimal}
+.article__body li{margin-top:8px}
+.article__body li::marker{color:var(--accent)}
+.article__body blockquote{margin-top:28px;padding:6px 0 6px 22px;border-left:3px solid var(--accent);font-family:var(--serif);font-size:19px;line-height:1.8}
+.article__body blockquote p{margin:0;color:var(--ink)}
+.article__body figure{margin-top:32px}
+.article__body figure img{width:100%;border-radius:16px}
+.article__body figcaption{margin-top:10px;font-size:13.5px;color:var(--muted);text-align:center}
+.article__body hr{margin:44px auto;width:60px;border:0;border-top:1.5px solid var(--accent)}
+.article__body .video{margin-top:32px;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
+.article__body .video iframe{width:100%;height:100%;border:0}
+.article__tools{margin-top:36px;padding-top:28px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
+.article__nav{margin:28px 0 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.article__nav a{display:flex;flex-direction:column;gap:6px;padding:20px 22px;border:1px solid var(--line);border-radius:var(--radius-sm);transition:border-color .2s}
+.article__nav a:hover{border-color:var(--accent)}
+.article__nav a span{font-size:13px;color:var(--muted)}
+.article__nav a b{font-size:15.5px;line-height:1.5;letter-spacing:-.02em}
+.article__nav .next{text-align:right}
+.preview-bar{position:sticky;top:0;z-index:60;padding:12px 20px;background:var(--butter);color:var(--ink);font-size:14px;font-weight:600;text-align:center}
+@media (max-width:980px){
+  .board__grid{grid-template-columns:repeat(2,1fr)}
+  .article__head{padding:116px 0 32px}
+}
+@media (max-width:560px){
+  .board__grid{grid-template-columns:1fr}
+  .container--narrow,.article__cover{width:calc(100% - 40px)}
+  .article__body{font-size:16.5px}
+  .article__nav{grid-template-columns:1fr}
+  .board__pages{display:none}
+}
+
 @media (max-width:1100px){
   .nav__list{gap:16px;font-size:14.5px}
   .ventures,.cardnews{grid-template-columns:repeat(2,1fr)}

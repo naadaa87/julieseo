@@ -144,6 +144,7 @@ def layout(slug, name, title, desc, body, lang):
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="{t('ko_KR', 'en_US')}">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="{t('서영주 Julie Seo 글', 'Julie Seo posts')}" href="{SITE}{'' if lang == 'ko' else '/en'}/rss.xml">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -223,6 +224,13 @@ def main():
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(layout(slug, name, titles[i], descs[i], body, lang), encoding="utf-8")
             urls.append(SITE + url(slug, lang))
+    # 글 상세 페이지 틀 (서버가 글 내용을 채워 넣음, 검색 노출 안 함)
+    raw = (SRC / "_post.html").read_text(encoding="utf-8")
+    for lang in ("ko", "en"):
+        body = localize(raw, lang)
+        out = ROOT / "assets" / "tpl" / f"post-{lang}" / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(layout("journal", "post", "", "", body, lang), encoding="utf-8")
     today = datetime.date.today().isoformat()
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>" for u in urls]

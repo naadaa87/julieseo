@@ -13,3 +13,9 @@
 /admin/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
+
+/assets/tpl/*
+  X-Robots-Tag: noindex
+
+/server/*
+  X-Robots-Tag: noindex

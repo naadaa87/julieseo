@@ -25,6 +25,20 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS sub_day ON submissions(day)`,
   `CREATE INDEX IF NOT EXISTS sub_status ON submissions(status)`,
   `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)`,
+  `CREATE TABLE IF NOT EXISTS posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT NOT NULL, lang TEXT NOT NULL DEFAULT 'ko',
+    title TEXT NOT NULL, summary TEXT, body TEXT, category TEXT, cover TEXT,
+    status TEXT NOT NULL DEFAULT 'draft', pinned INTEGER NOT NULL DEFAULT 0,
+    published_ts INTEGER, created_ts INTEGER NOT NULL, updated_ts INTEGER NOT NULL
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS post_slug ON posts(lang, slug)`,
+  `CREATE INDEX IF NOT EXISTS post_list ON posts(status, lang, published_ts)`,
+  `CREATE TABLE IF NOT EXISTS media (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL,
+    width INTEGER, height INTEGER, data BLOB NOT NULL, created_ts INTEGER NOT NULL
+  )`,
 ];
 
 let schemaReady = null;

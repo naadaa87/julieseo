@@ -143,4 +143,19 @@
         });
     });
   });
+
+  /* 글 링크 복사 (휴대폰은 공유 창) */
+  [].slice.call(document.querySelectorAll('[data-share]')).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var link = (document.querySelector('link[rel=canonical]') || {}).href || location.href;
+      var doneText = b.getAttribute('data-done-text');
+      if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+        navigator.share({ title: document.title, url: link }).catch(function () {});
+        return;
+      }
+      var ok = function () { var t = b.textContent; b.textContent = doneText; setTimeout(function () { b.textContent = t; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(link).then(ok, function () { window.prompt('', link); });
+      else window.prompt('', link);
+    });
+  });
 })();

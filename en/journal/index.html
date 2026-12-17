@@ -21,6 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="Julie Seo posts" href="https://julieseo.kr/en/rss.xml">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -57,8 +58,25 @@
   </div>
 </section>
 
+<!-- POSTS (글 목록은 서버에서 채웁니다) -->
+<section class="section section--posts" id="posts" aria-labelledby="ps-title">
+  <div class="container">
+    <div class="head reveal" style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+      <div>
+        <p class="eyebrow">Posts</p>
+        <h2 class="h2" id="ps-title">Julie's posts</h2>
+        <p class="lead">Thoughts on hearts, learning and wellness, and stories from the field.</p>
+      </div>
+      <a class="more" href="/en/rss.xml">RSS →</a>
+    </div>
+    <div class="board" data-board>
+      <p class="board__empty">Loading posts.</p>
+    </div>
+  </div>
+</section>
+
 <!-- CARD NEWS -->
-<section class="section" aria-labelledby="cn-title">
+<section class="section section--warm" aria-labelledby="cn-title">
   <div class="container">
     <div class="head reveal" style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
       <div>
@@ -82,7 +100,7 @@
 </section>
 
 <!-- BLOG -->
-<section class="section section--warm" aria-labelledby="bl-title">
+<section class="section" aria-labelledby="bl-title">
   <div class="container">
     <div class="head reveal">
       <p class="eyebrow">Blog</p>
@@ -101,7 +119,7 @@
 </section>
 
 <!-- FREEBIES -->
-<section class="section" aria-labelledby="fb-title">
+<section class="section section--warm" aria-labelledby="fb-title">
   <div class="container split">
     <div class="reveal">
       <p class="eyebrow">Freebies</p>

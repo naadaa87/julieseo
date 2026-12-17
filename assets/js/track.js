@@ -21,6 +21,7 @@
 
   var lang = document.documentElement.lang === 'en' ? 'en' : 'ko';
   var path = location.pathname;
+  try { path = decodeURIComponent(path); } catch (e) {}
 
   function send(data, beacon) {
     if (off) return;

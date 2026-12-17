@@ -55,6 +55,18 @@ _headers, robots.txt, sitemap.xml, 404.html
 - 검색엔진 소유 확인용 메타 태그는 `tools/build.py`의 `VERIFY`에 값을 넣고 다시 빌드하면 홈 화면에 들어갑니다.
 - 다음(카카오) 웹마스터도구 인증 문구는 `robots.txt` 맨 아래 줄에 있습니다.
 
+## 글(Journal) 게시판과 RSS
+
+- 글은 관리자 화면 **글 관리** 메뉴에서 브라우저로 씁니다(https://julieseo.kr/admin/#posts). 파이썬·깃 작업이 필요 없습니다.
+- 글은 D1 데이터베이스(`posts` 표)에, 올린 사진은 `media` 표에 저장되고 `/media/번호.webp` 주소로 보입니다. 사진은 브라우저에서 긴 변 1,600px로 줄여서 올립니다(최대 1.5MB).
+- 목록: `/journal/`(한국어), `/en/journal/`(영어) — 콘텐츠 페이지의 `data-board` 자리에 서버가 글 카드를 채웁니다. 분류(`?cat=`)와 쪽(`?page=`, 9개씩)을 지원합니다.
+- 글 주소: `/journal/글주소/`. 상세 화면 틀은 `tools/pages/_post.html` → 빌드하면 `assets/tpl/post-ko/`, `post-en/`이 만들어집니다.
+- 상태: 임시저장(비공개) / 발행 / 예약(발행 일시를 미래로). 임시저장 글은 관리자 화면의 "실제 화면 미리보기"로만 볼 수 있습니다.
+- 본문은 간단한 마크다운입니다: `## 소제목`, `**굵게**`, `[글자](주소)`, `> 인용`, `- 목록`, `![설명](사진주소)`, 유튜브 주소 한 줄. HTML 태그는 글자로 보입니다.
+- RSS: `/rss.xml`(한국어), `/en/rss.xml`(영어). 사이트맵 `/sitemap.xml`에는 발행한 글이 자동으로 더해집니다.
+- 발행·수정·삭제 때 IndexNow(빙·네이버 등)로 바뀐 주소를 알립니다. 키 파일: `/7c1e4b9a2f5d48e3a6b0c9d2e1f3a7b5.txt`
+- 관련 코드: `server/journal.js`(공개 화면·RSS·사이트맵), `server/posts.js`(저장 규칙), `assets/js/journal-core.js`(마크다운·분류, 서버와 관리자 공용), `functions/journal/`, `functions/api/admin/posts/`, `functions/api/admin/media/`
+
 ## 관리자(Admin)와 KPI
 
 관리자 화면: `/admin/` (검색엔진에 노출되지 않음)

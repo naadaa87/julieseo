@@ -41,7 +41,7 @@ var GOALS = [
     { key: 'waitlist_subs', name: '웰니스 사전 신청', unit: '건', def: '웰니스 페이지 사전 신청 양식 접수 수' },
     { key: 'booking_subs', name: '상담·방문 예약 신청', unit: '건', def: '문의 페이지 예약 신청 양식 접수 수' },
     { key: 'program_views', name: '웰니스·전인교육 조회', unit: '회', def: '웰니스(/wellness), 전인교육(/education) 페이지 조회수 합계' },
-    { key: 'content_clicks', name: '콘텐츠 이용', unit: '회', def: '카드뉴스, 블로그 글, 무료 자료 링크를 누른 횟수' }
+    { key: 'content_clicks', name: '콘텐츠 이용', unit: '회', def: '홈페이지 글 조회수 + 카드뉴스·블로그 글·무료 자료 링크를 누른 횟수' }
   ] }
 ];
 
@@ -58,7 +58,7 @@ var addDays = function (day, n) { var d = new Date(day + 'T00:00:00Z'); d.setUTC
 var mdLabel = function (day) { var p = day.split('-'); return +p[1] + '/' + +p[2]; };
 var dateTime = function (ts) { var d = new Date(ts + 9 * 3600e3); return d.toISOString().slice(0, 10).replace(/-/g, '.') + ' ' + d.toISOString().slice(11, 16); };
 var pageKey = function (path) { return path.indexOf('/en/') === 0 ? path.slice(3) : path; };
-var pageName = function (path) { var k = pageKey(path); return PAGE_NAME[k] || k; };
+var pageName = function (path) { var k = pageKey(path); if (PAGE_NAME[k]) return PAGE_NAME[k]; var m = k.match(/^\/journal\/([^/]+)\/$/); if (m) { var t = (state.postTitles || {})[path]; return '글 · ' + (t || m[1]); } return k; };
 var clickName = function (l) { if (CLICK_NAME[l]) return CLICK_NAME[l]; if (l.indexOf('cta:') === 0) { var p = l.slice(4).split('#'); return '버튼 → ' + (PAGE_NAME[p[0]] || p[0]) + (p[1] ? ' #' + p[1] : ''); } if (l.indexOf('form:') === 0) return TYPE_NAME[l.slice(5)] || l; return l; };
 var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
 
@@ -165,7 +165,7 @@ function goalValues(s) {
     waitlist_subs: subs.waitlist || 0,
     booking_subs: subs.booking || 0,
     program_views: pv(['/wellness/', '/education/']),
-    content_clicks: clicks(function (l) { return l.indexOf('content:') === 0; })
+    content_clicks: clicks(function (l) { return l.indexOf('content:') === 0; }) + s.pages.filter(function (p) { return /^\/(en\/)?journal\/[^/]+\/$/.test(p.path); }).reduce(function (a, p) { return a + p.pv; }, 0)
   };
 }
 
@@ -668,6 +668,305 @@ function openSubmission(id) {
   });
 }
 
+/* ---------- 화면: 글 관리 ---------- */
+var CATS = { mind: '마음·정서', parenting: '보호자·양육', education: '전인교육', wellness: '웰니스', news: '소식·이벤트', work: '강연·활동' };
+var CATS_EN = { mind: 'Heart & Emotions', parenting: 'Parenting', education: 'Education', wellness: 'Wellness', news: 'News & Events', work: 'Talks & Work' };
+var postState = { lang: '', status: '', q: '' };
+function postStatus(p, now) {
+  if (p.status !== 'published') return { k: 'draft', t: '임시저장' };
+  if (p.published_ts > (now || Date.now())) return { k: 'scheduled', t: '예약' };
+  return { k: 'live', t: '발행' };
+}
+function postChip(p, now) { var s = postStatus(p, now); return '<span class="chip chip--' + s.k + '">' + s.t + '</span>'; }
+function shortDate(ts) { if (!ts) return '–'; return dateTime(ts).slice(0, 10); }
+
+VIEWS.posts = {
+  title: '글 관리', sub: function () { return '콘텐츠 페이지에 올라가는 글을 쓰고 관리합니다. 발행한 글은 RSS와 사이트맵에 자동으로 들어갑니다.'; },
+  render: function () {
+    return api('/api/admin/posts').then(function (res) {
+      var items = res.items, now = res.now, f = postState;
+      state.postTitles = {}; items.forEach(function (p) { state.postTitles[decodeURIComponent(p.path)] = p.title; });
+      var live = items.filter(function (p) { return postStatus(p, now).k === 'live'; });
+      var month = dayStr(kstNow()).slice(0, 7);
+      var thisMonth = live.filter(function (p) { return dateTime(p.published_ts).slice(0, 7).replace('.', '-') === month; }).length;
+      var html = '<div class="grid g4">' +
+        tile('발행한 글', fmt(live.length), '개', null, null) +
+        tile('임시저장·예약', fmt(items.length - live.length), '개', null, null) +
+        tile('이번 달 발행', fmt(thisMonth), '개', null, null, { tip: '꾸준히 올리면 검색 유입이 늘어납니다. 한 달에 2~4편을 권합니다.' }) +
+        tile('글 조회수 합계', fmt(items.reduce(function (a, p) { return a + p.pv; }, 0)), '회', null, null, { tip: '지금까지 모든 글이 조회된 횟수(관리자 방문 제외)' }) + '</div>';
+      html = html.replace(/<div class="tile__delta">–<\/div>/g, '');
+      var rows = items.filter(function (p) {
+        if (f.lang && p.lang !== f.lang) return false;
+        if (f.status && postStatus(p, now).k !== f.status) return false;
+        if (f.q && (p.title + ' ' + (p.summary || '') + ' ' + p.slug).toLowerCase().indexOf(f.q.toLowerCase()) < 0) return false;
+        return true;
+      });
+      html += '<div class="section card"><div class="filters">' +
+        '<a class="btn btn--primary" href="#post/new">+ 새 글 쓰기</a>' +
+        '<select id="p-status" aria-label="상태"><option value="">모든 상태</option><option value="live"' + (f.status === 'live' ? ' selected' : '') + '>발행</option><option value="scheduled"' + (f.status === 'scheduled' ? ' selected' : '') + '>예약</option><option value="draft"' + (f.status === 'draft' ? ' selected' : '') + '>임시저장</option></select>' +
+        '<select id="p-lang" aria-label="언어"><option value="">한국어·영어</option><option value="ko"' + (f.lang === 'ko' ? ' selected' : '') + '>한국어</option><option value="en"' + (f.lang === 'en' ? ' selected' : '') + '>영어</option></select>' +
+        '<input type="search" id="p-q" placeholder="제목, 요약, 주소 검색" value="' + esc(f.q) + '">' +
+        '<a class="btn btn--ghost" href="/journal/" target="_blank" rel="noopener">콘텐츠 페이지 보기</a></div>';
+      if (!items.length) {
+        html += '<div class="empty" style="min-height:220px">아직 쓴 글이 없습니다.<br><a class="btn btn--primary" style="margin-top:14px" href="#post/new">첫 글 쓰기</a></div>';
+      } else if (!rows.length) {
+        html += '<div class="empty">조건에 맞는 글이 없습니다</div>';
+      } else {
+        html += '<div class="table-wrap"><table class="clickable posts"><thead><tr><th>상태</th><th>제목</th><th>분류</th><th>언어</th><th class="num">발행일</th><th class="num">조회</th><th class="num">방문자</th></tr></thead><tbody>' + rows.map(function (p) {
+          return '<tr data-id="' + p.id + '"><td>' + postChip(p, now) + '</td><td><b>' + (p.pinned ? '<span class="pinmark" title="상단 고정">📌</span> ' : '') + esc(p.title) + '</b><span class="sub">' + esc(decodeURIComponent(p.path)) + '</span></td><td class="muted">' + esc(CATS[p.category] || '–') + '</td><td class="muted">' + (p.lang === 'en' ? '영어' : '한국어') + '</td><td class="num muted">' + shortDate(p.published_ts) + '</td><td class="num">' + fmt(p.pv) + '</td><td class="num">' + fmt(p.uv) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      }
+      html += '</div>';
+      html += '<div class="section">' + card('검색엔진과 RSS', '', '<dl class="kv"><dt>RSS (한국어)</dt><dd><a href="/rss.xml" target="_blank" rel="noopener">julieseo.kr/rss.xml</a></dd><dt>RSS (영어)</dt><dd><a href="/en/rss.xml" target="_blank" rel="noopener">julieseo.kr/en/rss.xml</a></dd><dt>사이트맵</dt><dd><a href="/sitemap.xml" target="_blank" rel="noopener">julieseo.kr/sitemap.xml</a></dd></dl><p class="muted" style="margin-top:12px;font-size:13px">글을 발행하거나 고치면 RSS와 사이트맵에 바로 반영되고, 빙·네이버에는 IndexNow로 새 주소를 알립니다.</p>') + '</div>';
+      $('#view').innerHTML = html;
+      $('#p-status').onchange = function () { f.status = this.value; VIEWS.posts.render(); };
+      $('#p-lang').onchange = function () { f.lang = this.value; VIEWS.posts.render(); };
+      var tmr; $('#p-q').oninput = function () { var v = this.value; clearTimeout(tmr); tmr = setTimeout(function () { f.q = v; VIEWS.posts.render().then(function () { var i = $('#p-q'); i.focus(); i.setSelectionRange(v.length, v.length); }); }, 300); };
+      $$('tr[data-id]').forEach(function (tr) { tr.onclick = function () { location.hash = 'post/' + tr.dataset.id; }; });
+    });
+  }
+};
+
+/* ---------- 화면: 글쓰기 ---------- */
+var editor = { dirty: false, id: null };
+function kstInput(ts) { if (!ts) return ''; return new Date(ts + 9 * 3600e3).toISOString().slice(0, 16); }
+function md() { return window.JC; }
+
+function resizeImage(file, maxSide) {
+  return new Promise(function (resolve, reject) {
+    if (file.type === 'image/gif') { resolve({ blob: file, type: 'image/gif', w: null, h: null }); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var w = img.naturalWidth, h = img.naturalHeight, r = Math.min(1, maxSide / Math.max(w, h));
+      var cw = Math.round(w * r), ch = Math.round(h * r);
+      var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(img, 0, 0, cw, ch);
+      URL.revokeObjectURL(url);
+      var done = function (blob) { resolve({ blob: blob, type: blob.type, w: cw, h: ch }); };
+      c.toBlob(function (b) {
+        if (b && b.type === 'image/webp') done(b);
+        else c.toBlob(function (j) { done(j); }, 'image/jpeg', 0.85);
+      }, 'image/webp', 0.82);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('이미지를 읽지 못했습니다')); };
+    img.src = url;
+  });
+}
+function uploadImage(file) {
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return Promise.reject(new Error('JPG, PNG, WebP, GIF 이미지만 올릴 수 있습니다'));
+  return resizeImage(file, 1600).then(function (r) {
+    return fetch('/api/admin/media', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': r.type, 'x-name': encodeURIComponent(file.name), 'x-width': r.w || '', 'x-height': r.h || '' }, body: r.blob })
+      .then(function (res) { return res.json().then(function (j) { if (!res.ok) throw new Error(j.message || '올리지 못했습니다'); return j; }); });
+  });
+}
+function pickFile(cb) {
+  var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/jpeg,image/png,image/webp,image/gif';
+  i.onchange = function () { if (i.files[0]) cb(i.files[0]); };
+  i.click();
+}
+
+VIEWS.post = {
+  title: '글쓰기', sub: function () { return editor.id ? '저장하면 바로 반영됩니다. 임시저장 글은 홈페이지에 보이지 않습니다.' : '새 글은 임시저장으로 시작합니다. 다 쓰고 나서 상태를 발행으로 바꾸세요.'; },
+  render: function (arg) {
+    var isNew = !arg || arg === 'new';
+    editor.id = isNew ? null : parseInt(arg, 10);
+    editor.dirty = false;
+    var load = isNew ? Promise.resolve({ post: { title: '', slug: '', summary: '', body: '', category: '', cover: '', status: 'draft', lang: 'ko', pinned: 0 } }) : api('/api/admin/posts/' + editor.id);
+    return load.then(function (res) { drawEditor(res.post, isNew); });
+  }
+};
+
+function drawEditor(p, isNew) {
+  var now = Date.now();
+  var st = isNew ? { k: 'draft', t: '새 글' } : postStatus(p, now);
+  var catOpts = '<option value="">분류 없음</option>' + Object.keys(CATS).map(function (k) { return '<option value="' + k + '"' + (p.category === k ? ' selected' : '') + '>' + CATS[k] + ' · ' + CATS_EN[k] + '</option>'; }).join('');
+  var TB = [['h2', '소제목', '## '], ['h3', '작은 제목', '### '], ['b', '굵게', '**'], ['link', '링크', ''], ['quote', '인용', '> '], ['ul', '목록', '- '], ['ol', '번호 목록', '1. '], ['hr', '구분선', ''], ['img', '사진 넣기', '']];
+  var html = '<div class="alert alert--warn" id="e-restore" hidden><span>이 브라우저에 저장하지 않은 내용이 남아 있습니다.</span><span style="display:flex;gap:8px"><button class="btn btn--sm btn--ghost" id="e-restore-yes">불러오기</button><button class="btn btn--sm btn--ghost" id="e-restore-no">버리기</button></span></div>' +
+    '<div class="editor"><div class="editor__main">' +
+    '<input class="e-title" id="e-title" placeholder="제목을 입력하세요" maxlength="150" value="' + esc(p.title) + '" aria-label="제목">' +
+    '<label class="field">요약 <span class="muted" style="font-weight:400">목록·검색 결과·카카오톡 미리보기에 보입니다. 비워 두면 본문 앞부분을 씁니다. <span id="e-sum-n"></span></span><textarea id="e-summary" maxlength="300" rows="2" style="min-height:64px">' + esc(p.summary || '') + '</textarea></label>' +
+    '<div class="e-body"><div class="e-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="write">쓰기</button><button type="button" role="tab" aria-selected="false" data-tab="preview">미리보기</button>' +
+    '<div class="e-toolbar" id="e-toolbar">' + TB.map(function (t) { return '<button type="button" data-tb="' + t[0] + '" title="' + t[1] + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
+    '<textarea id="e-body" class="e-text" placeholder="본문을 쓰세요.\n\n빈 줄을 한 줄 띄우면 문단이 나뉩니다. 위의 버튼으로 소제목, 굵게, 링크, 사진을 넣을 수 있습니다." spellcheck="false">' + esc(p.body || '') + '</textarea>' +
+    '<div class="e-preview prose-admin" id="e-preview" hidden></div>' +
+    '<div class="e-foot"><span id="e-count"></span><span class="muted">사진은 본문에 끌어다 놓거나 붙여넣어도 올라갑니다 · Ctrl+S 저장</span></div></div>' +
+    '<details class="e-help"><summary>글쓰기 도움말</summary><div class="e-help__body">' +
+    '<dl class="kv"><dt>문단 나누기</dt><dd>빈 줄을 한 줄 띄웁니다. 그냥 줄을 바꾸면 같은 문단 안에서 줄만 바뀝니다.</dd>' +
+    '<dt>소제목</dt><dd><code>## 소제목</code> · 더 작은 제목은 <code>### 작은 제목</code></dd>' +
+    '<dt>굵게·기울임</dt><dd><code>**굵게**</code> · <code>*기울임*</code></dd>' +
+    '<dt>링크</dt><dd><code>[보이는 글자](https://주소)</code></dd>' +
+    '<dt>인용</dt><dd><code>&gt; 인용할 문장</code></dd>' +
+    '<dt>목록</dt><dd><code>- 항목</code> 또는 <code>1. 항목</code></dd>' +
+    '<dt>사진</dt><dd>사진 넣기 버튼, 끌어다 놓기, 붙여넣기. <code>![사진 설명](주소)</code>로 들어가며 설명은 사진 아래에 보입니다.</dd>' +
+    '<dt>유튜브</dt><dd>유튜브 주소만 한 줄에 따로 붙여 넣으면 영상이 들어갑니다.</dd></dl></div></details>' +
+    '</div><aside class="editor__side">' +
+    card('발행', '', '<div class="e-status">' + '<span class="chip chip--' + st.k + '" id="e-chip">' + st.t + '</span>' + (p.live ? ' <a href="' + esc(p.path) + '" target="_blank" rel="noopener" class="muted" style="font-size:13px">홈페이지에서 보기 ↗</a>' : '') + '</div>' +
+      '<label class="field">상태<select id="e-status"><option value="draft"' + (p.status !== 'published' ? ' selected' : '') + '>임시저장 (공개 안 함)</option><option value="published"' + (p.status === 'published' ? ' selected' : '') + '>발행 (홈페이지에 공개)</option></select></label>' +
+      '<label class="field">발행 일시 <span class="muted" style="font-weight:400">비우면 발행하는 순간. 미래로 정하면 그때 공개(예약)</span><input type="datetime-local" id="e-date" value="' + kstInput(p.published_ts) + '"></label>' +
+      '<label class="check"><input type="checkbox" id="e-pin"' + (p.pinned ? ' checked' : '') + '> 목록 맨 앞에 고정</label>' +
+      '<div class="e-actions"><button class="btn btn--primary btn--block" id="e-save" type="button">저장</button>' +
+      '<div style="display:flex;gap:8px"><button class="btn btn--ghost" id="e-preview-btn" type="button" style="flex:1"' + (isNew ? ' disabled title="저장한 뒤 볼 수 있습니다"' : '') + '>실제 화면 미리보기 ↗</button></div>' +
+      '<a class="btn btn--ghost" href="#posts">목록으로</a></div>') +
+    '<div class="section">' + card('대표 이미지', '목록 카드와 글 맨 위, 공유 미리보기에 쓰입니다. 가로 사진(16:9 정도)이 잘 어울립니다.', '<div class="e-cover" id="e-cover"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn--ghost btn--sm" id="e-cover-up" type="button">이미지 올리기</button><button class="btn btn--ghost btn--sm" id="e-cover-del" type="button">빼기</button></div>') + '</div>' +
+    '<div class="section">' + card('분류와 주소', '', '<label class="field">언어<select id="e-lang"><option value="ko"' + (p.lang !== 'en' ? ' selected' : '') + '>한국어 (콘텐츠 페이지)</option><option value="en"' + (p.lang === 'en' ? ' selected' : '') + '>English (영어 페이지)</option></select></label>' +
+      '<label class="field" style="margin-top:12px">분류<select id="e-cat">' + catOpts + '</select></label>' +
+      '<label class="field" style="margin-top:12px">글 주소 <span class="muted" style="font-weight:400">제목으로 자동으로 만들어집니다</span><div class="e-slug"><span id="e-slug-pre">julieseo.kr/journal/</span><input id="e-slug" value="' + esc(p.slug || '') + '" placeholder="자동" spellcheck="false"></div></label>' +
+      (p.status === 'published' && !isNew ? '<p class="muted" style="font-size:12px;margin-top:6px">발행한 글의 주소를 바꾸면 예전 주소로 들어온 사람은 글을 찾지 못합니다.</p>' : '')) + '</div>' +
+    (isNew ? '' : '<div class="section"><button class="btn btn--danger btn--block" id="e-del" type="button">글 삭제</button></div>') +
+    '</aside></div>';
+  $('#view').innerHTML = html;
+
+  var slugEdited = !!p.slug;
+  var key = 'jadm_post_' + (editor.id || 'new');
+  var title = $('#e-title'), body = $('#e-body'), sum = $('#e-summary'), slug = $('#e-slug'), cover = p.cover || '';
+  var collect = function () {
+    return { title: title.value, summary: sum.value, body: body.value, slug: slugEdited ? slug.value : '', category: $('#e-cat').value, cover: cover, status: $('#e-status').value, lang: $('#e-lang').value, pinned: $('#e-pin').checked, published_at: $('#e-date').value };
+  };
+  var drawCover = function () {
+    $('#e-cover').innerHTML = cover ? '<img src="' + esc(cover) + '" alt="대표 이미지">' : '<div class="e-cover__empty">대표 이미지 없음</div>';
+    $('#e-cover-del').hidden = !cover;
+  };
+  var counts = function () {
+    var n = body.value.replace(/\s/g, '').length;
+    $('#e-count').textContent = '본문 ' + fmt(n) + '자 · 약 ' + Math.max(1, Math.round(n / 500)) + '분 읽기';
+    $('#e-sum-n').textContent = sum.value.length ? '(' + sum.value.length + '/300)' : '';
+  };
+  var slugPre = function () { $('#e-slug-pre').textContent = 'julieseo.kr' + ($('#e-lang').value === 'en' ? '/en' : '') + '/journal/'; };
+  var autoSlug = function () { if (!slugEdited && md()) slug.value = md().slugify(title.value).slice(0, 50).replace(/-+$/, ''); };
+  var markDirty = function () {
+    editor.dirty = true;
+    LS.set(key, JSON.stringify({ t: Date.now(), d: collect() }));
+  };
+  drawCover(); counts(); slugPre(); if (!slugEdited) autoSlug();
+
+  // 저장하지 않은 내용 복구
+  try {
+    var bak = JSON.parse(LS.get(key) || 'null');
+    if (bak && bak.t > (p.updated_ts || 0) && (bak.d.body !== (p.body || '') || bak.d.title !== (p.title || ''))) {
+      $('#e-restore').hidden = false;
+      $('#e-restore-yes').onclick = function () {
+        var d = bak.d; title.value = d.title || ''; sum.value = d.summary || ''; body.value = d.body || ''; if (d.slug) { slug.value = d.slug; slugEdited = true; }
+        $('#e-cat').value = d.category || ''; cover = d.cover || ''; $('#e-lang').value = d.lang || 'ko'; $('#e-pin').checked = !!d.pinned;
+        drawCover(); counts(); slugPre(); editor.dirty = true; $('#e-restore').hidden = true;
+      };
+      $('#e-restore-no').onclick = function () { LS.del(key); $('#e-restore').hidden = true; };
+    } else if (bak) LS.del(key);
+  } catch (e) {}
+
+  title.oninput = function () { autoSlug(); markDirty(); };
+  slug.oninput = function () { slugEdited = !!slug.value.trim(); markDirty(); };
+  slug.onblur = function () { if (slug.value && md()) slug.value = md().slugify(slug.value); };
+  sum.oninput = function () { counts(); markDirty(); };
+  body.oninput = function () { counts(); markDirty(); };
+  ['#e-cat', '#e-status', '#e-date', '#e-pin'].forEach(function (s) { $(s).onchange = markDirty; });
+  $('#e-lang').onchange = function () { slugPre(); markDirty(); };
+
+  // 쓰기 / 미리보기
+  $$('[data-tab]').forEach(function (b) {
+    b.onclick = function () {
+      var prev = b.dataset.tab === 'preview';
+      $$('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+      body.hidden = prev; $('#e-preview').hidden = !prev; $('#e-toolbar').style.visibility = prev ? 'hidden' : 'visible';
+      if (prev) $('#e-preview').innerHTML = (cover ? '<img class="e-preview__cover" src="' + esc(cover) + '" alt="">' : '') + '<h1>' + esc(title.value || '(제목 없음)') + '</h1>' + (md() ? md().renderMarkdown(body.value) : '');
+    };
+  });
+
+  // 서식 버튼
+  var wrapSel = function (before, after, placeholder) {
+    var s = body.selectionStart, e = body.selectionEnd, v = body.value, sel = v.slice(s, e) || placeholder;
+    body.setRangeText(before + sel + after, s, e, 'end');
+    if (!v.slice(s, e)) { body.selectionStart = s + before.length; body.selectionEnd = s + before.length + sel.length; }
+    body.focus(); body.dispatchEvent(new Event('input'));
+  };
+  var linePrefix = function (prefix, numbered) {
+    var v = body.value, s = v.lastIndexOf('\n', body.selectionStart - 1) + 1, e = v.indexOf('\n', body.selectionEnd); if (e < 0) e = v.length;
+    var lines = v.slice(s, e).split('\n').map(function (l, i) { var clean = l.replace(/^(#{2,3}\s|>\s?|[-*]\s|\d+[.)]\s)/, ''); return (numbered ? (i + 1) + '. ' : prefix) + clean; });
+    body.setRangeText(lines.join('\n'), s, e, 'end'); body.focus(); body.dispatchEvent(new Event('input'));
+  };
+  var insertBlock = function (text) {
+    var s = body.selectionStart, v = body.value;
+    var pre = s > 0 && v[s - 1] !== '\n' ? '\n\n' : (s > 1 && v[s - 2] !== '\n' ? '\n' : '');
+    body.setRangeText(pre + text + '\n\n', s, body.selectionEnd, 'end'); body.focus(); body.dispatchEvent(new Event('input'));
+  };
+  var insertImage = function (file) {
+    var mark = '![올리는 중…]()';
+    insertBlock(mark);
+    toast('사진을 올리는 중입니다');
+    uploadImage(file).then(function (r) {
+      var alt = file.name.replace(/\.[^.]+$/, '').replace(/[\[\]]/g, '');
+      body.value = body.value.replace(mark, '![' + alt + '](' + r.url + ')');
+      body.dispatchEvent(new Event('input')); toast('사진을 넣었습니다. 대괄호 안의 글자는 사진 설명입니다.');
+    }).catch(function (e) { body.value = body.value.replace(mark + '\n\n', '').replace(mark, ''); body.dispatchEvent(new Event('input')); toast(e.message); });
+  };
+  $$('[data-tb]').forEach(function (b) {
+    b.onclick = function () {
+      var t = b.dataset.tb;
+      if (t === 'h2') linePrefix('## ');
+      else if (t === 'h3') linePrefix('### ');
+      else if (t === 'quote') linePrefix('> ');
+      else if (t === 'ul') linePrefix('- ');
+      else if (t === 'ol') linePrefix('', true);
+      else if (t === 'b') wrapSel('**', '**', '굵게 할 글자');
+      else if (t === 'hr') insertBlock('---');
+      else if (t === 'link') {
+        var u = window.prompt('연결할 주소를 붙여 넣으세요 (https://…)', 'https://');
+        if (u && /^https?:\/\/\S+$/.test(u.trim())) wrapSel('[', '](' + u.trim() + ')', '보이는 글자');
+      } else if (t === 'img') pickFile(insertImage);
+    };
+  });
+  body.addEventListener('dragover', function (e) { e.preventDefault(); });
+  body.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /^image\//.test(f.type)) { e.preventDefault(); insertImage(f); } });
+  body.addEventListener('paste', function (e) { var f = e.clipboardData && [].slice.call(e.clipboardData.files || [])[0]; if (f && /^image\//.test(f.type)) { e.preventDefault(); insertImage(f); } });
+
+  // 대표 이미지
+  $('#e-cover-up').onclick = function () {
+    pickFile(function (file) {
+      toast('이미지를 올리는 중입니다');
+      uploadImage(file).then(function (r) { cover = r.url; drawCover(); markDirty(); toast('대표 이미지를 바꿨습니다. 저장해야 반영됩니다.'); }).catch(function (e) { toast(e.message); });
+    });
+  };
+  $('#e-cover-del').onclick = function () { cover = ''; drawCover(); markDirty(); };
+
+  // 저장
+  var saving = false;
+  var save = function () {
+    if (saving) return;
+    var d = collect();
+    if (!d.title.trim()) { toast('제목을 입력해 주세요'); title.focus(); return; }
+    saving = true; $('#e-save').disabled = true; $('#e-save').textContent = '저장 중…';
+    var req = editor.id ? api('/api/admin/posts/' + editor.id, { method: 'PUT', body: d }) : api('/api/admin/posts', { method: 'POST', body: d });
+    req.then(function (r) {
+      editor.dirty = false; LS.del(key);
+      var s = postStatus(r.post);
+      toast(s.k === 'live' ? '저장했습니다. 홈페이지에 공개되었습니다.' : s.k === 'scheduled' ? '저장했습니다. 정한 시각에 공개됩니다.' : '임시저장했습니다. 홈페이지에는 보이지 않습니다.');
+      if (!editor.id) { location.hash = 'post/' + r.post.id; return; }
+      return api('/api/admin/posts/' + editor.id).then(function (res) { drawEditor(res.post, false); });
+    }).catch(function (e) {
+      if (e.message === 'auth') return;
+      var m = (e.data && e.data.message) || '저장하지 못했습니다';
+      if (e.data && e.data.suggest) { slug.value = e.data.suggest; slugEdited = true; m += ' 비어 있는 주소(' + e.data.suggest + ')로 바꿔 두었습니다.'; }
+      toast(m);
+    }).then(function () { saving = false; var b = $('#e-save'); if (b) { b.disabled = false; b.textContent = '저장'; } });
+  };
+  $('#e-save').onclick = save;
+  editor.save = save;
+  $('#e-preview-btn').onclick = function () {
+    if (editor.dirty) toast('저장하지 않은 내용은 미리보기에 보이지 않습니다');
+    window.open('/api/admin/posts/' + editor.id + '/preview', '_blank', 'noopener');
+  };
+  var del = $('#e-del');
+  if (del) del.onclick = function () {
+    if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = '한 번 더 누르면 영구 삭제'; return; }
+    api('/api/admin/posts/' + editor.id, { method: 'DELETE' }).then(function () { editor.dirty = false; LS.del(key); toast('삭제했습니다'); location.hash = 'posts'; });
+  };
+  if (!p.title) title.focus();
+}
+document.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && $('#e-save')) { e.preventDefault(); editor.save && editor.save(); }
+});
+window.addEventListener('beforeunload', function (e) { if (editor.dirty && $('#e-save')) { e.preventDefault(); e.returnValue = ''; } });
+
 /* ---------- 화면: 설정 ---------- */
 VIEWS.settings = {
   title: '설정', sub: function () { return '집계 제외, 데이터 보관, 관리자 계정'; },
@@ -695,13 +994,17 @@ VIEWS.settings = {
 /* ---------- 라우팅 ---------- */
 var RANGED = ['overview', 'traffic', 'pages', 'sources', 'behavior'];
 function route() {
-  var v = (location.hash || '#overview').slice(1);
+  var parts = (location.hash || '#overview').slice(1).split('/');
+  var v = parts[0], arg = parts[1];
   if (!VIEWS[v]) v = 'overview';
-  $$('.nav a').forEach(function (a) { a.toggleAttribute('aria-current', a.dataset.view === v); if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); });
+  if (v !== 'post') editor.dirty = false;
+  lastHash = location.hash;
+  var navKey = v === 'post' ? 'posts' : v;
+  $$('.nav a').forEach(function (a) { a.removeAttribute('aria-current'); if (a.dataset.view === navKey) a.setAttribute('aria-current', 'page'); });
   $('#range').style.visibility = RANGED.indexOf(v) > -1 ? 'visible' : 'hidden';
   document.body.classList.remove('nav-open');
-  $('#view-title').textContent = VIEWS[v].title;
-  var p = VIEWS[v].render();
+  $('#view-title').textContent = v === 'post' ? (arg && arg !== 'new' ? '글 고치기' : '새 글 쓰기') : VIEWS[v].title;
+  var p = VIEWS[v].render(arg);
   $('#view-sub').textContent = VIEWS[v].sub();
   return p.then(function () { $('#view-sub').textContent = VIEWS[v].sub(); }).catch(function (e) {
     if (e.message === 'auth') return;
@@ -709,6 +1012,7 @@ function route() {
     $('#view').innerHTML = '<div class="alert alert--warn">데이터를 불러오지 못했습니다. ' + esc((e.data && e.data.message) || e.message) + '</div>';
   });
 }
+var lastHash = '';
 
 /* ---------- 로그인 ---------- */
 function showLogin(status) {
@@ -743,7 +1047,14 @@ $('#preset').onchange = function () { setRange(); if ($('#preset').value !== 'cu
 $('#apply').onclick = function () { if ($('#from').value && $('#to').value) { setRange(); route(); } };
 $('#refresh').onclick = function () { state.stats = state.month = state.settings = null; route(); };
 $('#menu-toggle').onclick = function () { document.body.classList.toggle('nav-open'); };
-window.addEventListener('hashchange', function () { if (!$('#app').hidden) route(); });
+window.addEventListener('hashchange', function () {
+  if ($('#app').hidden) return;
+  if (editor.dirty && location.hash !== lastHash) {
+    if (!window.confirm('저장하지 않은 내용이 있습니다. 이 화면을 나갈까요?\n(내용은 이 브라우저에 임시로 남아 있어 다시 열면 불러올 수 있습니다)')) { history.replaceState(null, '', lastHash); return; }
+    editor.dirty = false;
+  }
+  route();
+});
 
 fetch('/api/admin/status', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (st) {
   if (st.authed) showApp(); else showLogin(st);
