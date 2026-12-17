@@ -5,3 +5,5 @@ Disallow: /admin/
 Disallow: /api/
 
 Sitemap: https://julieseo.kr/sitemap.xml
+
+#DaumWebMasterTool:cdab6cda0a100be75bb7ab751a86ba74face40a6cd0606b9f5c610a6695d3d7f:NL+/hHI9BCi+CkEzk7qTug==
