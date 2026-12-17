@@ -4,4 +4,4 @@ Disallow: /tools/
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://julieseo.pages.dev/sitemap.xml
+Sitemap: https://julieseo.kr/sitemap.xml

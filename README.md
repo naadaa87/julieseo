@@ -1,7 +1,7 @@
 # 서영주 Julie Seo 공식 홈페이지
 
 서영주(줄리)의 퍼스널브랜딩, 제휴·협업, 웰니스·전인교육 플랫폼 소개를 위한 홈페이지입니다.
-주소: https://julieseo.pages.dev (영어: https://julieseo.pages.dev/en/)
+주소: https://julieseo.kr (영어: https://julieseo.kr/en/) · Cloudflare Pages 기본 주소 julieseo.pages.dev, www.julieseo.kr 은 julieseo.kr 로 이동
 
 GitHub `main` 브랜치에 올리면 Cloudflare Pages가 자동으로 다시 배포합니다. 빌드 설정은 따로 없습니다(Framework: None, 출력 폴더: `/`).
 
@@ -47,9 +47,13 @@ assets/img/cards/     엘리오르 카드뉴스 표지 (출처: @elior_mge_edu)
 _headers, robots.txt, sitemap.xml, 404.html
 ```
 
-## 도메인을 바꿀 때
+## 도메인과 검색엔진
 
-전용 도메인을 연결하면 `tools/build.py`의 `SITE` 값과 `robots.txt`의 주소를 바꾼 뒤 다시 빌드합니다.
+- 도메인 julieseo.kr 은 Cloudflare Pages 프로젝트 `julieseo`의 Custom domains 에 연결되어 있습니다.
+- www.julieseo.kr 과 julieseo.pages.dev 는 julieseo.kr 로 301 이동합니다(Cloudflare 리디렉션 규칙).
+- 주소를 바꿀 때는 `tools/build.py`의 `SITE` 값과 `robots.txt`의 Sitemap 주소를 바꾼 뒤 다시 빌드합니다.
+- 검색엔진 소유 확인용 메타 태그는 `tools/build.py`의 `VERIFY`에 값을 넣고 다시 빌드하면 홈 화면에 들어갑니다.
+- 다음(카카오) 웹마스터도구 인증 문구는 `robots.txt` 맨 아래 줄에 있습니다.
 
 ## 관리자(Admin)와 KPI
 

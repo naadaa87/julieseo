@@ -13,7 +13,7 @@ import re, pathlib, json, datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "pages"
-SITE = "https://julieseo.pages.dev"
+SITE = "https://julieseo.kr"
 V = datetime.date.today().strftime("%Y%m%d")
 
 KAKAO = "https://pf.kakao.com/_gmCPX/chat"
@@ -64,6 +64,13 @@ PAGES = [
 ]
 NAV = ["about", "wellness", "education", "ventures", "speaking", "journal"]
 
+# 검색엔진 소유 확인용 메타 태그 (홈 화면에만 넣음). 값만 채우면 됩니다.
+VERIFY = {
+    "google-site-verification": "",
+    "msvalidate.01": "",
+    "naver-site-verification": "",
+}
+
 PAIR = re.compile(r"\[\[(.*?)\|\|(.*?)\]\]", re.S)
 
 
@@ -110,6 +117,8 @@ def layout(slug, name, title, desc, body, lang):
         for s in NAV)
     t = lambda ko, en: ko if lang == "ko" else en
     ld = f'<script type="application/ld+json">{json.dumps(PERSON_LD, ensure_ascii=False)}</script>' if slug == "" else ""
+    if slug == "" and lang == "ko":
+        ld += "".join(f'\n<meta name="{k}" content="{v}">' for k, v in VERIFY.items() if v)
     foot_links = "".join(
         f'<li><a href="{url(p[0], lang)}">{p[2][0 if lang == "ko" else 1]}</a></li>' for p in PAGES[1:] if p[0] != "privacy")
     return f"""<!DOCTYPE html>
