@@ -67,7 +67,7 @@ NAV = ["about", "wellness", "education", "ventures", "speaking", "journal"]
 # 검색엔진 소유 확인용 메타 태그 (홈 화면에만 넣음). 값만 채우면 됩니다.
 VERIFY = {
     "google-site-verification": "",
-    "msvalidate.01": "",
+    "msvalidate.01": "BB1935EA7E3DF89AE563A8741F8649C0",
     "naver-site-verification": "",
 }
 
