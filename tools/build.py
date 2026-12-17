@@ -68,7 +68,7 @@ NAV = ["about", "wellness", "education", "ventures", "speaking", "journal"]
 VERIFY = {
     "google-site-verification": "",
     "msvalidate.01": "BB1935EA7E3DF89AE563A8741F8649C0",
-    "naver-site-verification": "",
+    "naver-site-verification": "9e4c2f4627e469c414600ffdca9629bb34cc7f5d",
 }
 
 PAIR = re.compile(r"\[\[(.*?)\|\|(.*?)\]\]", re.S)
