@@ -49,6 +49,10 @@ PAGES = [
      ("콘텐츠 | 카드뉴스 · 블로그 · 자료 · 서영주", "Journal | Julie Seo"),
      ("아이와 어른의 마음에 관한 카드뉴스와 블로그 글, 가정에서 바로 쓰는 무료 워크시트, 웰니스 커뮤니티 소식을 모았습니다.",
       "Card news and blog posts on the hearts of children and adults, free worksheets, and wellness community updates.")),
+    ("blog", "blog", ("블로그", "Blog"),
+     ("블로그 | 엘리오르 MGE 연구소 네이버 블로그 · 서영주", "Blog | ELIOR MGE Institute Naver Blog · Julie Seo"),
+     ("엘리오르 MGE 연구소 네이버 블로그의 모든 글을 모았습니다. 아이의 정서와 애착, 보호자의 마음, 전인교육 이야기를 최신순으로 볼 수 있습니다.",
+      "Every post from the ELIOR MGE Institute Naver blog on children's emotions, attachment, parenting and whole-person education, newest first.")),
     ("partnership", "partnership", ("제휴·협업", "Partnership"),
      ("제휴·협업 | 서영주 Julie Seo", "Partnership | Julie Seo"),
      ("기업·브랜드, 학교·기관, 커뮤니티·강사와의 제휴와 협업을 기다립니다. 웰니스 프로그램, 교육 협력, 공간 제휴, 통역·진행 문의.",
@@ -62,7 +66,7 @@ PAGES = [
      ("서영주 홈페이지의 신청 양식과 방문 통계에서 받는 정보, 이용 목적, 보관 기간을 안내합니다.",
       "What this site collects through its forms and visit statistics, why, and for how long.")),
 ]
-NAV = ["about", "wellness", "education", "ventures", "speaking", "journal"]
+NAV = ["about", "wellness", "education", "ventures", "speaking", "journal", "blog"]
 
 # 검색엔진 소유 확인용 메타 태그 (홈 화면에만 넣음). 값만 채우면 됩니다.
 VERIFY = {
