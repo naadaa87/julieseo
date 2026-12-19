@@ -516,3 +516,4 @@ html[lang="en"] .article__title{font-family:var(--display);letter-spacing:-.01em
   .reveal{opacity:1;transform:none}
   html{scroll-behavior:auto}
 }
+.board__count{margin-bottom:20px;font-size:14px;color:var(--muted)}
